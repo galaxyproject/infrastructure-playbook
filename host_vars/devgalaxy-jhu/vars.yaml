@@ -58,6 +58,8 @@ miniconda_conda_environments:
 #
 #supervisord_unprivileged_command: "{ date; pgrep -u {{ ansible_user }} supervisord || /bin/bash '{{ _rockfish_home_root }}/bin/supervisord-launch.sh'; } >> {{ supervisord_log_dir }}/supervisord-launch.log 2>&1"
 
+# Not on the group's git pin: keep the released package at this version.
+pulsar_package_name: pulsar-app
 pulsar_package_version: "0.15.10"
 
 pulsar_root: "{{ _rockfish_instance_root }}/pulsar"
