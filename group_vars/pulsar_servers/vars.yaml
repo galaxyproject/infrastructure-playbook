@@ -6,11 +6,13 @@ pulsar_message_queue_password: "{{ vault_pulsar_message_queue_password }}"
 
 pulsar_message_queue_url: "amqp://{{ pulsar_amqp_credentials }}@mq.galaxyproject.org:5671//main_pulsar?ssl=1"
 
-pulsar_package_version: "0.16.3"
+#pulsar_package_version: "0.16.3"
 
 # To set to a specific fork, branch, or commit you can use (also useful in host_vars for a single Pulsar):
-#pulsar_package_version: "{{ omit }}"
-#pulsar_package_name: "git+https://github.com/galaxyproject/pulsar.git@<commit>#egg=pulsar-app"
+# TODO: back to a release once galaxyproject/pulsar#592 and #593 are released.
+# mvdbeek/pulsar usegalaxy_0.16: master 94ee1c6 plus #592 and #593.
+pulsar_package_version: "{{ omit }}"
+pulsar_package_name: "git+https://github.com/mvdbeek/pulsar.git@45e14b11143f55dd3d52bac00b43d52fe5ef5e15#egg=pulsar-app"
 
 pip_extra_args: "--index-url https://wheels.galaxyproject.org/ --extra-index-url https://pypi.org/simple"
 
