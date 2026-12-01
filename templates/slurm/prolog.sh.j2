@@ -79,9 +79,14 @@ else
         }
     done
 
-    # check NFS dirs
+    # check shared filesystem dirs. ls alone passes on an empty mountpoint dir when the mount
+    # failed at boot, so also require that the dir is on a filesystem other than /
     for dir in ${DIRS[@]}; do
         ls "$dir" >/dev/null
+        if [[ $(findmnt -n -o TARGET -T "$dir") == / ]]; then
+            echo "not mounted: ${dir}"
+            exit 1
+        fi
     done
 
     # check user existence and restart sssd if needed
