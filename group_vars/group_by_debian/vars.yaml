@@ -2,6 +2,10 @@
 
 _venv_package_name: python3-venv
 
+group_by_debian_group_packages:
+  # for ansible.builtin.deb822_repository
+  - python3-debian
+
 # Increase to 201 to match EL and leave ample space for our accounts
 login_defs:
   SYS_UID_MIN: 201

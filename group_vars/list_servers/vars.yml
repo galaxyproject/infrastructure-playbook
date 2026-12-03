@@ -261,7 +261,6 @@ opendkim_config:
 
 _nginx_conf_http:
   proxy_read_timeout: "{{ mailman3_web_timeout }}"
-nginx_flavor: core
 nginx_servers:
   - certbot_redirects
 nginx_ssl_servers:

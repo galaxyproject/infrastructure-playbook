@@ -1,7 +1,5 @@
 ---
 
-nginx_flavor: light
-
 nginx_servers:
   - certbot_redirects
 
