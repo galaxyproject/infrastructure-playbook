@@ -11,6 +11,12 @@ galaxy_servers_group_groups:
 galaxy_servers_group_users:
   - "{{ tacc_users.gxsrc }}"
 
+galaxy_servers_group_links:
+  - src: "{{ nginx_job_files_upload_store.src }}"
+    path: "{{ nginx_job_files_upload_store.path }}"
+    #owner: "{{ galaxy_user }}"
+    #group: "{{ galaxy_group }}"
+
 galaxy_servers_group_authorized_key_users:
   - name: gxsrc
     authorized: "{{ galaxy_team_users }}"
@@ -229,7 +235,7 @@ galaxy_cleanup_jobs:
   # tus upload store
   - "/bin/find {{ galaxy_tus_upload_store }} -mindepth 1 -maxdepth 1 -mtime +5 ! -name '.nfs*' -exec rm -rvf {} + | tee -a {{ galaxy_log_dir }}/cleanup_tus_upload_store.log"
   # job files
-  - "/bin/find {{ nginx_job_files_upload_store }} -mindepth 1 -maxdepth 1 -mtime +5 ! -name '.nfs*' -exec rm -rvf {} + | tee -a {{ galaxy_log_dir }}/cleanup_job_files_upload_store.log"
+  - "/bin/find {{ nginx_job_files_upload_store.src }} -mindepth 1 -maxdepth 1 -mtime +5 ! -name '.nfs*' -exec rm -rvf {} + | tee -a {{ galaxy_log_dir }}/cleanup_job_files_upload_store.log"
   # pulsar amqp_ack
   - "/bin/find {{ galaxy_job_conf_persistence_directory }}/*/consume -mindepth 1 -maxdepth 1 -mtime +14 ! -name '.nfs*' -exec rm -rvf {} + | tee -a {{ galaxy_log_dir }}/cleanup_amqp_ack_consume.log"
   # celery scratch

@@ -34,7 +34,7 @@
 
         client_max_body_size    500g;
 
-        upload_store            {{ nginx_job_files_upload_store }};
+        upload_store            {{ nginx_job_files_upload_store.path }};
         upload_store_access     user:rw;
         upload_pass_form_field  "";
         upload_set_form_field   "__${upload_field_name}_path" "$upload_tmp_path";

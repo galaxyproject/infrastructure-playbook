@@ -41,7 +41,11 @@ galaxy_new_file_path: "/corral4/{{ galaxy_instance_codename }}/scratch3"
 galaxy_tus_upload_store: "/corral4/{{ galaxy_instance_codename }}/_upload_tus"
 galaxy_job_conf_persistence_directory: "/corral4/{{ galaxy_instance_codename }}/pulsar_amqp_ack"
 galaxy_celery_scratch_path: "/corral4/{{ galaxy_instance_codename }}/celery-scratch"
-nginx_job_files_upload_store: "/corral4/{{ galaxy_instance_codename }}/_upload_job_files"
+
+# This is a symlink due to NFS root squashing, nginx tries to create the dir as root on startup
+nginx_job_files_upload_store:
+  src: "/corral4/{{ galaxy_instance_codename }}/_upload_job_files"
+  path: "/srv/galaxy/{{ galaxy_instance_codename }}/var/upload_job_files"
 
 # default, can be overridden
 galaxy_memory_limit: 5

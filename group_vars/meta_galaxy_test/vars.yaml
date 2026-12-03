@@ -38,7 +38,11 @@ galaxy_new_file_path: "/corral4/{{ galaxy_instance_codename }}/scratch"
 galaxy_tus_upload_store: "/corral4/{{ galaxy_instance_codename }}/upload"
 galaxy_job_conf_persistence_directory: "/srv/galaxy/{{ galaxy_instance_codename }}/var/pulsar_amqp_ack"
 galaxy_celery_scratch_path: "/corral4/{{ galaxy_instance_codename }}/celery-scratch"
-nginx_job_files_upload_store: "/corral4/{{ galaxy_instance_codename }}/upload_job_files"
+
+# This is a symlink due to NFS root squashing, nginx tries to create the dir as root on startup
+nginx_job_files_upload_store:
+  src: "/corral4/{{ galaxy_instance_codename }}/upload_job_files"
+  path: "/srv/galaxy/{{ galaxy_instance_codename }}/var/upload_job_files"
 
 ## Used by: gravity_config
 galaxy_interactivetools_map: "/srv/galaxy/{{ galaxy_instance_codename }}/var/interactivetools_map.sqlite"
