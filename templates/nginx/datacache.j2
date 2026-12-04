@@ -40,6 +40,13 @@ server {
         alias /cvmfs/vgp.galaxyproject.org;
         autoindex on;
     }
+
+    location /idc {
+        alias /cvmfs/idc.galaxyproject.org;
+        autoindex on;
+        # Lets browser-based tools on other origins read the static refget/seqcol RefgetStore under /idc/refget
+        add_header Access-Control-Allow-Origin * always;
+    }
 }
 
 # vim: set filetype=nginx
