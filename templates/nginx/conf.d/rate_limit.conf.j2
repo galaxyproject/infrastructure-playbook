@@ -53,4 +53,16 @@ limit_req_zone $rate_limit_key zone=relaxed:10m rate=8r/s;
 limit_req_zone $rate_limit_key zone=strict:10m rate=4r/s;
 limit_req_zone $crawler_key zone=crawler:10m rate=1r/s;
 
+# Pages that load the whole client, e.g. /histories/<id>/graph: requests without a session cookie,
+# and requests from listed user agents, share a single bucket. A headless crawler spread over
+# thousands of proxy IPs walked these pages anonymously (2026-12-04), which per-IP limits don't stop.
+map "$cookie_galaxysession|$http_user_agent" $history_page_limit_key {
+    default "";
+    "~^[|]" "shared";
+{% for ua in nginx_history_page_limit_user_agents | default([]) %}
+    "~{{ ua }}" "shared";
+{% endfor %}
+}
+limit_req_zone $history_page_limit_key zone=history_pages:1m rate=1r/s;
+
 # vim: set filetype=nginx

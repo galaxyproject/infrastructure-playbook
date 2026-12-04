@@ -3,6 +3,10 @@
 nginx_access_deny: "{{ vault_nginx_access_deny }}"
 nginx_crawler_user_agents: "{{ vault_nginx_crawler_user_agents }}"
 
+# regexes (nginx map syntax, avoid backslashes); see $history_page_limit_key in templates/nginx/conf.d/rate_limit.conf.j2
+nginx_history_page_limit_user_agents:
+  - "[(]X11; Linux x86_64[)] AppleWebKit/537[.]36 [(]KHTML, like Gecko[)] Chrome/158[.]0[.]0[.]0 Safari/537[.]36$"
+
 galaxy_web_servers_group_directories:
   - path: "{{ nginx_srv }}/{{ galaxy_instance_hostname }}/root"
     owner: "{{ galaxy_privileged_user }}"

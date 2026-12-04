@@ -161,6 +161,9 @@ server {
     location /static {
         alias {{ galaxy_server_dir }}/static;
         expires 24h;
+        # usegalaxy-playbook writes a .gz next to each bundle when it publishes the client to CVMFS;
+        # files without one are still compressed on the fly
+        gzip_static on;
     }
 
     # serve visualization and interactive environment plugin static content
