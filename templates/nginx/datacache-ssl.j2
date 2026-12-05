@@ -1,0 +1,19 @@
+##
+## This file is maintained by Ansible - CHANGES WILL BE OVERWRITTEN
+##
+
+# Certificate and TLS options are set at the http {} level by galaxyproject.nginx (letsencrypt_http01_clients)
+server {
+    listen      *:443 ssl;
+    server_name datacache.galaxyproject.org;
+
+    access_log  /var/log/nginx/datacache.galaxyproject.org_access.log;
+    error_log   /var/log/nginx/datacache.galaxyproject.org_error.log;
+
+    root        /srv/nginx/datacache.galaxyproject.org/root;
+
+{% include 'datacache_locations.j2' %}
+
+}
+
+# vim: set filetype=nginx

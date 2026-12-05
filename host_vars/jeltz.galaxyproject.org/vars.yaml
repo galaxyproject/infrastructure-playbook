@@ -89,5 +89,10 @@ nginx_source: nginx.org
 nginx_enable_default_server: false
 nginx_configs:
   - datacache
+nginx_ssl_servers:
+  - datacache-ssl
+
+certbot_domains:
+  - datacache.galaxyproject.org
 
 cvmfs_quota_limit: 7168
