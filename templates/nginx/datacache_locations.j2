@@ -1,0 +1,37 @@
+{# location blocks shared by the HTTP (datacache.j2) and HTTPS (datacache-ssl.j2) servers #}
+    location /managed {
+        alias /cvmfs/data.galaxyproject.org/managed;
+        autoindex on;
+    }
+
+    location /indexes {
+        alias /cvmfs/data.galaxyproject.org/byhand;
+        autoindex on;
+    }
+
+    location /refgenomes-databio {
+        alias /cvmfs/refgenomes-databio.galaxyproject.org;
+        autoindex on;
+    }
+
+    location /singularity {
+        alias /cvmfs/singularity.galaxyproject.org;
+        autoindex on;
+    }
+
+    location /brc {
+        alias /cvmfs/brc.galaxyproject.org;
+        autoindex on;
+    }
+
+    location /vgp {
+        alias /cvmfs/vgp.galaxyproject.org;
+        autoindex on;
+    }
+
+    location /idc {
+        alias /cvmfs/idc.galaxyproject.org;
+        autoindex on;
+        # Lets browser-based tools on other origins read the static refget/seqcol RefgetStore under /idc/refget
+        add_header Access-Control-Allow-Origin * always;
+    }

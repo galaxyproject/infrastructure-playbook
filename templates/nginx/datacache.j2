@@ -2,6 +2,7 @@
 ## This file is maintained by Ansible - CHANGES WILL BE OVERWRITTEN
 ##
 
+# Plain HTTP stays fully served (no redirect to HTTPS): existing clients and Galaxy configs use http:// URLs
 server {
     listen      *:80;
     server_name datacache.galaxyproject.org;
@@ -11,42 +12,13 @@ server {
 
     root        /srv/nginx/datacache.galaxyproject.org/root;
 
-    location /managed {
-        alias /cvmfs/data.galaxyproject.org/managed;
-        autoindex on;
+    # Let's Encrypt HTTP-01 challenges
+    location /.well-known/ {
+        root {{ certbot_well_known_root }};
     }
 
-    location /indexes {
-        alias /cvmfs/data.galaxyproject.org/byhand;
-        autoindex on;
-    }
+{% include 'datacache_locations.j2' %}
 
-    location /refgenomes-databio {
-        alias /cvmfs/refgenomes-databio.galaxyproject.org;
-        autoindex on;
-    }
-
-    location /singularity {
-        alias /cvmfs/singularity.galaxyproject.org;
-        autoindex on;
-    }
-
-    location /brc {
-        alias /cvmfs/brc.galaxyproject.org;
-        autoindex on;
-    }
-
-    location /vgp {
-        alias /cvmfs/vgp.galaxyproject.org;
-        autoindex on;
-    }
-
-    location /idc {
-        alias /cvmfs/idc.galaxyproject.org;
-        autoindex on;
-        # Lets browser-based tools on other origins read the static refget/seqcol RefgetStore under /idc/refget
-        add_header Access-Control-Allow-Origin * always;
-    }
 }
 
 # vim: set filetype=nginx
