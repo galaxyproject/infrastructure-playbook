@@ -23,3 +23,8 @@ galaxy_web_servers_group_files:
     owner: "{{ galaxy_privileged_user }}"
     group: "{{ galaxy_group }}"
     mode: "0644"
+  - src: files/logrotate/nginx
+    dest: /etc/logrotate.d/nginx
+    mode: "0644"
+    owner: root
+    group: root
