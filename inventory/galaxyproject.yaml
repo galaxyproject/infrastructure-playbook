@@ -295,6 +295,7 @@ all:
         stats_servers:
         tool_shed_servers:
         depot_servers:
+        datacache_servers:
         list_servers:
         standalone_web_servers:
 
