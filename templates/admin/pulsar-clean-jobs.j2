@@ -10,8 +10,9 @@ WARN_HOURS=$((3 * 24))
 LIMIT_HOURS=$((7 * 24))
 DRY_RUN=false
 DIR=
-MUTEX="$HOME/pulsar-clean-jobs.lock"
-MUTEX_ACQUIRED=false
+# flock(1) lock, released by the kernel when the process exits, however it exits.
+# Not the old mkdir lock path, which can still exist as a directory.
+LOCK_FILE="$HOME/.pulsar-clean-jobs.flock"
 
 function usage() {
     echo "usage: $0 [-hn] DIR..."
@@ -42,16 +43,6 @@ done
 shift $((OPTIND-1))
 
 [ -n "${1:-}" ] || { usage; exit 2; }
-
-
-function trap_handler() {
-    if $MUTEX_ACQUIRED; then
-        rmdir "$MUTEX"
-        log "Released mutex: $MUTEX"
-    fi
-    return 0
-}
-trap "trap_handler" EXIT
 
 
 function isintorempty() {
@@ -203,8 +194,7 @@ function main() {
 }
 
 
-if mkdir "$MUTEX"; then
-    log "Acquired mutex: $MUTEX"
-    MUTEX_ACQUIRED=true
-    main "$@"
-fi
+exec 9>"$LOCK_FILE"
+flock -n 9 || error "Another pulsar-clean-jobs run holds $LOCK_FILE"
+log "Acquired lock: $LOCK_FILE"
+main "$@"
