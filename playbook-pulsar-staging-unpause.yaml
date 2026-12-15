@@ -1,0 +1,10 @@
+---
+
+- name: Unpause Pulsar Staging
+  hosts: pulsar_servers
+  tasks:
+    - name: Remove staging_paused file
+      ansible.builtin.file:
+        path: "{{ pulsar_persistence_dir }}/staging_paused"
+        state: absent
+

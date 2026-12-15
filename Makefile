@@ -16,6 +16,15 @@ endif
 PLAYBOOK := playbook
 
 
+pulsar-pause:
+	ansible-playbook playbook-pulsar-staging-pause.yaml -i inventory/jetstream2.yaml
+	ansible-playbook playbook-pulsar-staging-pause.yaml -i inventory/unprivileged.yaml
+
+pulsar-unpause:
+	ansible-playbook playbook-pulsar-staging-unpause.yaml -i inventory/jetstream2.yaml
+	ansible-playbook playbook-pulsar-staging-unpause.yaml -i inventory/unprivileged.yaml
+
+
 tts:
 	ansible-playbook -i inventory/galaxyproject.yaml --limit=eddie.galaxyproject.org --tags=shed playbook-tool-shed-servers.yaml
 

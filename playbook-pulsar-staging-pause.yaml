@@ -1,0 +1,10 @@
+---
+
+- name: Pause Pulsar Staging
+  hosts: pulsar_servers
+  tasks:
+    - name: Create staging_paused file
+      ansible.builtin.copy:
+        content: ''
+        dest: "{{ pulsar_persistence_dir }}/staging_paused"
+        mode: "0644"
