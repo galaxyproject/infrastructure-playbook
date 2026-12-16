@@ -141,6 +141,8 @@ tool_shed_config:
 
     # general stuff
 
+    # public base URL, used for clone URLs and repository hostnames
+    tool_shed_url: "https://{{ tool_shed_instance_hostname }}"
     database_connection: "postgresql:///{{ tool_shed_dbname }}?host=/var/run/postgresql"
     log_level: "DEBUG"
     ga_code: "{{ tool_shed_config_ga_code }}"
