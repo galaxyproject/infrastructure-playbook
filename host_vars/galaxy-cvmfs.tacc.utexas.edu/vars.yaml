@@ -3,9 +3,9 @@
 #cvmfs_srv_device: /dev/sdb
 host_mounts:
   - path: /srv/cvmfs
-    src: "{{ tacc_corral_gateway_address | default(tacc_corral_gateway_address_default) }}:/corral/main/projects/galaxy/cvmfs1-tacc0"
+    src: "{{ tacc_corral_gateway_address | default(tacc_corral_gateway_address_default) }}:{{ tacc_corral_export_path }}/cvmfs1-tacc0"
     fstype: nfs
-    opts: "rw,nosuid,noatime,rsize=1048576,wsize=1048576,intr,nfsvers=3,tcp,soft,nolock,addr={{ tacc_corral_gateway_address | default(tacc_corral_gateway_address_default) }}"
+    opts: "rw,nosuid,noatime,rsize=1048576,wsize=1048576,intr,nfsvers=3,tcp,soft,nolock"
 
 # TODO: Is it possible to report the response as the CNAME?
 #telegraf_plugins_extra:

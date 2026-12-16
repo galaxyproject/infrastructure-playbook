@@ -33,7 +33,7 @@
     - role: galaxyproject.general.copy
       tags: copy
     - role: galaxyproject.general.cron
-    - role: tc_limit
+    #- role: tc_limit
   post_tasks:
     - name: Ensure /var/lib/slurm is publicly accessible
       ansible.builtin.file:

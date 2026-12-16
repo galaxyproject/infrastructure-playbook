@@ -1,12 +1,13 @@
 ---
 
-_var_lib_pgsql:
-  dev: /dev/nvme1n1
-  src: /dev/nvme1n1
-  path: /var/lib/pgsql
-  fstype: xfs
-filesystems: ["{{ _var_lib_pgsql }}"]
-host_mounts: ["{{ _var_lib_pgsql }}"]
+# It's by UUID now
+#_var_lib_pgsql:
+#  dev: /dev/nvme1n1
+#  src: /dev/nvme1n1
+#  path: /var/lib/pgsql
+#  fstype: xfs
+#filesystems: ["{{ _var_lib_pgsql }}"]
+#host_mounts: ["{{ _var_lib_pgsql }}"]
 
 redis_requirepass: "{{ vault_redis_requirepass }}"
 redis_bind_interface: 0.0.0.0
