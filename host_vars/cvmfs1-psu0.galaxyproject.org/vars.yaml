@@ -23,7 +23,17 @@ host_yum_repositories:
 
 host_packages:
   - kernel-devel
+  - python3-dnf-plugin-post-transaction-actions
   - zfs
+
+host_files:
+  # the zfs-dkms scriptlets remove the module from all kernels but only rebuild it for the running one
+  - content: |
+      zfs-dkms:in:{ uname -r; ls -v /usr/src/kernels | tail -n1; } | sort -u | xargs -n1 dkms autoinstall -k
+    dest: /etc/dnf/plugins/post-transaction-actions.d/zfs-dkms.action
+    owner: root
+    group: root
+    mode: "0644"
 
 zfs_zpools:
   - name: data
