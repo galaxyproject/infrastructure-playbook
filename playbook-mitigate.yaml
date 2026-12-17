@@ -3,6 +3,10 @@
 - name: Apply mitigations
   hosts: all
   pre_tasks:
+    - name: Group by System
+      ansible.builtin.group_by:
+        key: "group_by_{{ ansible_system | lower }}"
+      changed_when: false
     - name: Group by OS Family
       ansible.builtin.group_by:
         key: "group_by_{{ ansible_os_family | lower }}"

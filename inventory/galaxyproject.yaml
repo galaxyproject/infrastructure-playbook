@@ -66,6 +66,24 @@ all:
 
   children:
 
+    mitigate_hosts:
+      hosts:
+        newtrail.galaxyproject.org:
+        artifact.galaxyproject.org:
+        duvel.galaxyproject.org:
+        cvmfs0-psu0.galaxyproject.org:
+        cvmfs0-psu1.galaxyproject.org:
+        cvmfs1-psu0.galaxyproject.org:
+        cvmfs1-iu0.galaxyproject.org:
+        eddie.galaxyproject.org:
+        radegast.galaxyproject.org:
+        rochefort.galaxyproject.org:
+        leeroy.galaxyproject.org:
+        jenkins0.galaxyproject.org:
+        stats.galaxyproject.org:
+        sentry.galaxyproject.org:
+        jeltz.galaxyproject.org:
+
     # Provides galaxyproject-specific values for group vars, including:
     # - galaxyproject_users, galaxyproject_groups
     meta_galaxyproject:

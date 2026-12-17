@@ -16,15 +16,6 @@ all_packages:
   # NOTE: htop is in EPEL
   - htop
 
-# Mitigations
-mitigation_list:
-  # blocks: esp4, esp6, rxrpc
-  - name: dirtyfrag
-  # blocks: cifs
-  - name: cifswitch
-  # blocks: tls
-  - name: dirtywrap
-
 postfix_role: null-client
 
 postfix_aliases:
