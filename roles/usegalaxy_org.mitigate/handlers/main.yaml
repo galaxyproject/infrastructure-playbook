@@ -2,3 +2,7 @@
 
 - name: Drop page caches
   ansible.builtin.command: sysctl -w vm.drop_caches=3
+
+- name: Regenerate initramfs
+  ansible.builtin.command: dracut -f --regenerate-all
+  when: ansible_os_family == 'RedHat'

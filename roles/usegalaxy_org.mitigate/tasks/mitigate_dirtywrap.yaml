@@ -15,11 +15,20 @@
       notify:
         - Drop page caches
 
+    - name: Uninstall iscsi-initiator-utils
+      ansible.builtin.package:
+        name: iscsi-initiator-utils
+        state: absent
+      notify:
+        - Regenerate initramfs
+
     - name: Unload DirtyWrap-related modules if currently loaded
       community.general.modprobe:
         name: "{{ item }}"
         state: absent
       loop:
+        - cxgb4i
+        - cxgb4
         - bonding
         - tls
       notify:
