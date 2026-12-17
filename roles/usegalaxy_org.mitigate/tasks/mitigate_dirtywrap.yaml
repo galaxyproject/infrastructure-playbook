@@ -1,0 +1,26 @@
+---
+
+- name: Block
+  when: ansible_system == "Linux"
+  block:
+
+    - name: Disable loading of DirtyWrap-related modules
+      ansible.builtin.copy:
+        dest: /etc/modprobe.d/dirtywrap.conf
+        owner: root
+        group: root
+        mode: "0644"
+        content: |
+          install tls /bin/false
+      notify:
+        - Drop page caches
+
+    - name: Unload DirtyWrap-related modules if currently loaded
+      community.general.modprobe:
+        name: "{{ item }}"
+        state: absent
+      loop:
+        - bonding
+        - tls
+      notify:
+        - Drop page caches

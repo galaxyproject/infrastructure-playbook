@@ -15,8 +15,7 @@
 
     - name: Unload cifs module if currently loaded
       community.general.modprobe:
-        name:
-          - cifs
+        name: cifs
         state: absent
 
     - name: Uninstall cifs-utils

@@ -18,8 +18,12 @@ all_packages:
 
 # Mitigations
 mitigation_list:
+  # blocks: esp4, esp6, rxrpc
   - name: dirtyfrag
+  # blocks: cifs
   - name: cifswitch
+  # blocks: tls
+  - name: dirtywrap
 
 postfix_role: null-client
 
