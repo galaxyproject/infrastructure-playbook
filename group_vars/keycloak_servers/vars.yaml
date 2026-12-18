@@ -104,17 +104,16 @@ keycloak_realms:
     #
     # The OAuth client exists, in the same Google Cloud project as usegalaxy.org's
     # own Google login (galaxy-main-452617), so both consent screens are identical.
-    # Still commented out: enable only after galaxy-test below has proven the flow,
-    # and only once vault_keycloak_google_client_secret_galaxy is set - the init
-    # script fails loudly if a provider is declared without its secret.
-    # identity_providers:
-    #   - alias: google
-    #     provider_id: google
-    #     display_name: "Google"
-    #     client_id: "137337005315-evgvecv9vkeqmbgjr27q3uopq3a6ehdk.apps.googleusercontent.com"
-    #     default_scope: "openid email profile"
-    #     trust_email: true
-    #     sync_mode: IMPORT
+    # Enabled now that galaxy-test has proven the flow;
+    # vault_keycloak_google_client_secret_galaxy is set in meta_tacc/vault.yaml.
+    identity_providers:
+      - alias: google
+        provider_id: google
+        display_name: "Google"
+        client_id: "137337005315-evgvecv9vkeqmbgjr27q3uopq3a6ehdk.apps.googleusercontent.com"
+        default_scope: "openid email profile"
+        trust_email: true
+        sync_mode: IMPORT
     clients:
       # BFF web-app client; its access tokens get the galaxy-api audience + the
       # "<prefix>:*" Galaxy API scope (see api_clients above).
