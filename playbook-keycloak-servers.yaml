@@ -151,6 +151,13 @@
       vars:
         __kc_db: "{{ keycloak_database_url | regex_replace('^jdbc:', '') | urlsplit }}"
       block:
+        # Also in keycloak_servers_group_packages (playbook-general.yaml); installed
+        # here too so this playbook alone is enough.
+        - name: Install PostgreSQL client
+          ansible.builtin.package:
+            name: postgresql
+            state: present
+
         - name: Create Keycloak config directory
           ansible.builtin.file:
             path: /etc/keycloak
