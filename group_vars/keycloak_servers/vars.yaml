@@ -160,6 +160,11 @@ keycloak_realms:
         web_origins:
           - "https://usegalaxy.org"
           - "https://vgp.usegalaxy.org"
+        # Galaxy's sign-out ends the Keycloak session too (enable_idp_logout) and
+        # asks Keycloak to return to its login page.
+        post_logout_redirect_uris:
+          - "https://usegalaxy.org/*"
+          - "https://vgp.usegalaxy.org/*"
 
   # test.galaxyproject.org: lets dev sites (e.g. dev.brc-analytics.org) log users
   # in as test.galaxyproject.org accounts and call its API. Federates against
@@ -263,6 +268,9 @@ keycloak_realms:
           - "https://test.galaxyproject.org/authnz/keycloak/callback"
         web_origins:
           - "https://test.galaxyproject.org"
+        # See the galaxy realm's galaxy-api client.
+        post_logout_redirect_uris:
+          - "https://test.galaxyproject.org/*"
 
 # Galaxy main federation DB credentials (injected via env; see playbook). The
 # galaxy-test credentials come straight from vault_keycloak_test_database_*.
