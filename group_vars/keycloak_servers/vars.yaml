@@ -152,10 +152,14 @@ keycloak_realms:
         public: false
         standard_flow: true
         service_accounts: true
+        # usegalaxy.org and its VGP instance share Main's database, so the same
+        # accounts and the same client.
         redirect_uris:
           - "https://usegalaxy.org/authnz/keycloak/callback"
+          - "https://vgp.usegalaxy.org/authnz/keycloak/callback"
         web_origins:
           - "https://usegalaxy.org"
+          - "https://vgp.usegalaxy.org"
 
   # test.galaxyproject.org: lets dev sites (e.g. dev.brc-analytics.org) log users
   # in as test.galaxyproject.org accounts and call its API. Federates against
