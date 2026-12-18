@@ -1,0 +1,91 @@
+#!/bin/bash
+##
+## This file is maintained by Ansible - CHANGES WILL BE OVERWRITTEN
+##
+# Delete Keycloak broker links (e.g. Google) whose federated Galaxy user is
+# deleted, purged or gone.
+#
+# Galaxy purges users in its own database and Keycloak is never told, so a
+# brokered identity keeps its link to the dead account. One stale link is
+# harmless (the user isn't found, the link-only first-broker-login flow runs and
+# links the current account), but when a second account gets purged the same
+# identity has two links and Keycloak fails every login with it ("More results
+# found for identityProvider=..."). Active accounts that lose a link here are
+# re-linked by email on their next brokered login.
+#
+# Usage: keycloak-prune-broker-links [--dry-run]
+set -euo pipefail
+
+DRY_RUN=0
+[ "${1:-}" = "--dry-run" ] && DRY_RUN=1
+# Refuse to delete more than this many links per realm in one run; a query or
+# connection mix-up should fail loudly, not unlink everyone.
+MAX={{ keycloak_prune_broker_links_max }}
+
+export PGPASSFILE=/etc/keycloak/prune-broker-links.pgpass
+export PGCONNECT_TIMEOUT=30
+PSQL=(psql -X -q -A -t -v ON_ERROR_STOP=1)
+KC=("${PSQL[@]}" -h {{ __kc_db.hostname }} -p {{ __kc_db.port | default(5432, true) }} -U {{ keycloak_database_username }} -d {{ __kc_db.path | regex_replace('^/', '') }})
+
+prune_realm() {
+  local realm=$1; shift
+  local galaxy=("${PSQL[@]}" "$@")
+
+  # Galaxy user ids behind the realm's federated broker links (f:<component>:<id>).
+  # (errexit is off inside a function called with ||, so check each query.)
+  local raw ids
+  raw=$("${KC[@]}" -v realm="$realm" <<'SQL'
+SELECT split_part(bl.user_id, ':', 3)
+FROM broker_link bl
+JOIN realm r ON r.id = bl.realm_id
+JOIN component c ON c.id = bl.storage_provider_id AND c.provider_id = 'galaxy-user-provider'
+WHERE r.name = :'realm' AND bl.user_id LIKE 'f:%';
+SQL
+) || { echo "$realm: querying Keycloak failed" >&2; return 1; }
+  ids=$(grep -E '^[0-9]+$' <<<"$raw" | sort -un | paste -sd, -)
+  if [ -z "$ids" ]; then
+    echo "$realm: no federated broker links"
+    return
+  fi
+
+  # Those that no longer belong to a live Galaxy account.
+  local stale
+  raw=$("${galaxy[@]}" -v ids="{$ids}" <<'SQL'
+SELECT x
+FROM unnest(:'ids'::int[]) AS x
+WHERE NOT EXISTS (
+  SELECT 1 FROM galaxy_user u
+  WHERE u.id = x AND NOT coalesce(u.deleted, false) AND NOT coalesce(u.purged, false)
+);
+SQL
+) || { echo "$realm: querying Galaxy failed" >&2; return 1; }
+  stale=$(grep -E '^[0-9]+$' <<<"$raw" | paste -sd, -)
+  local nlinked nstale
+  nlinked=$(tr ',' '\n' <<<"$ids" | wc -l)
+  nstale=$( [ -n "$stale" ] && tr ',' '\n' <<<"$stale" | wc -l || echo 0)
+  echo "$realm: $nlinked linked Galaxy users, $nstale deleted/purged/gone${stale:+ ($stale)}"
+  [ "$nstale" -eq 0 ] && return
+  if [ "$nstale" -gt "$MAX" ]; then
+    echo "$realm: refusing to delete $nstale links (more than $MAX); investigate" >&2
+    return 1
+  fi
+  [ "$DRY_RUN" -eq 1 ] && return
+
+  "${KC[@]}" -v realm="$realm" -v ids="{$stale}" <<'SQL'
+DELETE FROM broker_link bl
+USING realm r, component c
+WHERE r.id = bl.realm_id
+  AND c.id = bl.storage_provider_id AND c.provider_id = 'galaxy-user-provider'
+  AND r.name = :'realm' AND bl.user_id LIKE 'f:%'
+  AND split_part(bl.user_id, ':', 3) = ANY (:'ids'::text[])
+RETURNING 'deleted ' || bl.identity_provider || ' link of ' || bl.user_id;
+SQL
+  [ $? -eq 0 ] || { echo "$realm: deleting from Keycloak failed" >&2; return 1; }
+}
+
+rc=0
+{% for realm in keycloak_realms if realm.federation is defined %}
+{% set db = realm.federation.jdbc_url | regex_replace('^jdbc:', '') | urlsplit %}
+prune_realm {{ realm.name | quote }} -h {{ db.hostname }} -p {{ db.port | default(5432, true) }} -U {{ keycloak_federation_db_credentials[realm.name].username | quote }} -d {{ db.path | regex_replace('^/', '') }} || rc=1
+{% endfor %}
+exit $rc

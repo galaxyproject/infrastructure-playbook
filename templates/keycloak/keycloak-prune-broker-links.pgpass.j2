@@ -1,0 +1,6 @@
+{% macro pgpass(s) %}{{ s | string | replace('\\', '\\\\') | replace(':', '\\:') }}{% endmacro %}
+{{ __kc_db.hostname }}:{{ __kc_db.port | default(5432, true) }}:{{ __kc_db.path | regex_replace('^/', '') }}:{{ pgpass(keycloak_database_username) }}:{{ pgpass(keycloak_database_password) }}
+{% for realm in keycloak_realms if realm.federation is defined %}
+{% set db = realm.federation.jdbc_url | regex_replace('^jdbc:', '') | urlsplit %}
+{{ db.hostname }}:{{ db.port | default(5432, true) }}:{{ db.path | regex_replace('^/', '') }}:{{ pgpass(keycloak_federation_db_credentials[realm.name].username) }}:{{ pgpass(keycloak_federation_db_credentials[realm.name].password) }}
+{% endfor %}

@@ -143,3 +143,53 @@
         enabled: true
         state: restarted
         daemon_reload: true
+
+    # Galaxy purges users without telling Keycloak; prune their broker links
+    # before a second purge leaves one identity with two links (which makes
+    # Keycloak fail every login with it).
+    - name: Install Keycloak broker-link pruning
+      vars:
+        __kc_db: "{{ keycloak_database_url | regex_replace('^jdbc:', '') | urlsplit }}"
+      block:
+        - name: Create Keycloak config directory
+          ansible.builtin.file:
+            path: /etc/keycloak
+            state: directory
+            mode: "0700"
+            owner: root
+            group: root
+
+        - name: Install broker-link pruning credentials
+          ansible.builtin.template:
+            src: templates/keycloak/keycloak-prune-broker-links.pgpass.j2
+            dest: /etc/keycloak/prune-broker-links.pgpass
+            mode: "0600"
+            owner: root
+            group: root
+          no_log: true
+
+        - name: Install broker-link pruning script
+          ansible.builtin.template:
+            src: templates/keycloak/keycloak-prune-broker-links.sh.j2
+            dest: /usr/local/sbin/keycloak-prune-broker-links
+            mode: "0750"
+            owner: root
+            group: root
+
+        - name: Install broker-link pruning service and timer
+          ansible.builtin.template:
+            src: "templates/keycloak/keycloak-prune-broker-links.{{ item }}.j2"
+            dest: "/etc/systemd/system/keycloak-prune-broker-links.{{ item }}"
+            mode: "0644"
+            owner: root
+            group: root
+          loop:
+            - service
+            - timer
+
+        - name: Enable broker-link pruning timer
+          ansible.builtin.systemd:
+            name: keycloak-prune-broker-links.timer
+            enabled: true
+            state: started
+            daemon_reload: true

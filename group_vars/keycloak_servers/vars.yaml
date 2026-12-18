@@ -19,6 +19,8 @@ keycloak_servers_group_packages:
   - containerd.io
   - docker-buildx-plugin
   - docker-compose-plugin
+  # psql for keycloak-prune-broker-links
+  - postgresql
 
 keycloak_servers_group_services:
   - name: docker.service
@@ -262,3 +264,18 @@ keycloak_realms:
 # galaxy-test credentials come straight from vault_keycloak_test_database_*.
 keycloak_galaxy_db_username: keycloak
 keycloak_galaxy_db_password: "{{ keycloak_database_password }}"
+
+# Read-only federation credentials per realm, for keycloak-prune-broker-links
+# (the same roles the realms' user federation uses).
+keycloak_federation_db_credentials:
+  galaxy:
+    username: "{{ keycloak_galaxy_db_username }}"
+    password: "{{ keycloak_galaxy_db_password }}"
+  galaxy-test:
+    username: "{{ vault_keycloak_test_database_username }}"
+    password: "{{ vault_keycloak_test_database_password }}"
+
+# Nightly removal of broker links (Google) whose Galaxy user was deleted or
+# purged; see templates/keycloak/keycloak-prune-broker-links.sh.j2.
+keycloak_prune_broker_links_on_calendar: "*-*-* 03:30:00"
+keycloak_prune_broker_links_max: 200
