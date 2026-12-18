@@ -1,0 +1,11 @@
+##
+## This file is maintained by Ansible - CHANGES WILL BE OVERWRITTEN
+##
+[Unit]
+Description=Delete Keycloak broker links of deleted/purged Galaxy users
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/keycloak-prune-broker-links

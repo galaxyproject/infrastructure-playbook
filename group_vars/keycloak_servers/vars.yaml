@@ -19,6 +19,8 @@ keycloak_servers_group_packages:
   - containerd.io
   - docker-buildx-plugin
   - docker-compose-plugin
+  # psql for keycloak-prune-broker-links
+  - postgresql
 
 keycloak_servers_group_services:
   - name: docker.service
@@ -73,8 +75,17 @@ keycloak_disable_bootstrap_admin: true
 # federation" task in playbook-keycloak-servers.yaml). The env var names are
 # derived as KC_SECRET_<REALM>_<CLIENTID>, KC_FED_{USER,PASS}_<REALM> and
 # KC_IDP_SECRET_<REALM>_<ALIAS> (uppercased, hyphens -> underscores).
+#
+# galaxy_signup_url (realm, overridable per client) is the Galaxy Google signup
+# the theme offers when a brokered Google login finds no Galaxy account: the user
+# creates the account at Galaxy (which shows its terms first, via
+# require_create_confirmation in usegalaxy-playbook) and Galaxy then sends them
+# to the client's galaxy_signup_next (default: its first https web origin). Every
+# external "next" host must be in that Galaxy's allowed_login_redirect_hosts
+# (usegalaxy-playbook env/<main,test>/group_vars/all/galaxy_config_vars.yml).
 keycloak_realms:
   - name: galaxy
+    galaxy_signup_url: "https://usegalaxy.org/authnz/google/login"
     oidc_scope_prefix: "https://galaxyproject.org/api"
     api_audience: galaxy-api
     api_clients:
@@ -104,22 +115,23 @@ keycloak_realms:
     #
     # The OAuth client exists, in the same Google Cloud project as usegalaxy.org's
     # own Google login (galaxy-main-452617), so both consent screens are identical.
-    # Still commented out: enable only after galaxy-test below has proven the flow,
-    # and only once vault_keycloak_google_client_secret_galaxy is set - the init
-    # script fails loudly if a provider is declared without its secret.
-    # identity_providers:
-    #   - alias: google
-    #     provider_id: google
-    #     display_name: "Google"
-    #     client_id: "137337005315-evgvecv9vkeqmbgjr27q3uopq3a6ehdk.apps.googleusercontent.com"
-    #     default_scope: "openid email profile"
-    #     trust_email: true
-    #     sync_mode: IMPORT
+    # Enabled now that galaxy-test has proven the flow;
+    # vault_keycloak_google_client_secret_galaxy is set in meta_tacc/vault.yaml.
+    identity_providers:
+      - alias: google
+        provider_id: google
+        display_name: "Google"
+        client_id: "137337005315-evgvecv9vkeqmbgjr27q3uopq3a6ehdk.apps.googleusercontent.com"
+        default_scope: "openid email profile"
+        trust_email: true
+        sync_mode: IMPORT
     clients:
       # BFF web-app client; its access tokens get the galaxy-api audience + the
       # "<prefix>:*" Galaxy API scope (see api_clients above).
       - client_id: brc-analytics
         name: "BRC Analytics"
+        # Restarts BRC's login with Google preselected once the account exists.
+        galaxy_signup_next: "https://brc-analytics.org/api/v1/auth/login?provider=google"
         public: false
         standard_flow: true
         service_accounts: false
@@ -135,19 +147,31 @@ keycloak_realms:
       # audience. redirect_uri must match Galaxy's oidc_backends_config.xml.
       - client_id: galaxy-api
         name: "Galaxy API"
+        # Galaxy's own login: after signup the user is already logged in there.
+        galaxy_signup_next: "/"
         public: false
         standard_flow: true
         service_accounts: true
+        # usegalaxy.org and its VGP instance share Main's database, so the same
+        # accounts and the same client.
         redirect_uris:
           - "https://usegalaxy.org/authnz/keycloak/callback"
+          - "https://vgp.usegalaxy.org/authnz/keycloak/callback"
         web_origins:
           - "https://usegalaxy.org"
+          - "https://vgp.usegalaxy.org"
+        # Galaxy's sign-out ends the Keycloak session too (enable_idp_logout) and
+        # asks Keycloak to return to its login page.
+        post_logout_redirect_uris:
+          - "https://usegalaxy.org/*"
+          - "https://vgp.usegalaxy.org/*"
 
   # test.galaxyproject.org: lets dev sites (e.g. dev.brc-analytics.org) log users
   # in as test.galaxyproject.org accounts and call its API. Federates against
   # galaxy_test on galaxy-test (the keycloak DB role is codified in
   # group_vars/meta_galaxy_test).
   - name: galaxy-test
+    galaxy_signup_url: "https://test.galaxyproject.org/authnz/google/login"
     oidc_scope_prefix: "https://galaxyproject.org/api"
     api_audience: galaxy-api
     api_clients:
@@ -174,9 +198,7 @@ keycloak_realms:
     clients:
       - client_id: dev-brc-analytics
         name: "BRC Analytics (dev)"
-        # The theme offers Galaxy signup when Google sign-in finds no account.
-        # Galaxy Test must allow the BRC host as a post-login redirect target.
-        galaxy_signup_url: "https://test.galaxyproject.org/authnz/google/login"
+        # Restarts BRC's login with Google preselected once the account exists.
         galaxy_signup_next: "https://dev.brc-analytics.org/api/v1/auth/login?provider=google"
         public: false
         standard_flow: true
@@ -238,6 +260,7 @@ keycloak_realms:
           - "https://mcp.galaxyproject.org"
       - client_id: galaxy-api
         name: "Galaxy API (test)"
+        galaxy_signup_next: "/"
         public: false
         standard_flow: true
         service_accounts: true
@@ -245,8 +268,26 @@ keycloak_realms:
           - "https://test.galaxyproject.org/authnz/keycloak/callback"
         web_origins:
           - "https://test.galaxyproject.org"
+        # See the galaxy realm's galaxy-api client.
+        post_logout_redirect_uris:
+          - "https://test.galaxyproject.org/*"
 
 # Galaxy main federation DB credentials (injected via env; see playbook). The
 # galaxy-test credentials come straight from vault_keycloak_test_database_*.
 keycloak_galaxy_db_username: keycloak
 keycloak_galaxy_db_password: "{{ keycloak_database_password }}"
+
+# Read-only federation credentials per realm, for keycloak-prune-broker-links
+# (the same roles the realms' user federation uses).
+keycloak_federation_db_credentials:
+  galaxy:
+    username: "{{ keycloak_galaxy_db_username }}"
+    password: "{{ keycloak_galaxy_db_password }}"
+  galaxy-test:
+    username: "{{ vault_keycloak_test_database_username }}"
+    password: "{{ vault_keycloak_test_database_password }}"
+
+# Nightly removal of broker links (Google) whose Galaxy user was deleted or
+# purged; see templates/keycloak/keycloak-prune-broker-links.sh.j2.
+keycloak_prune_broker_links_on_calendar: "*-*-* 03:30:00"
+keycloak_prune_broker_links_max: 200

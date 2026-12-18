@@ -1,0 +1,13 @@
+##
+## This file is maintained by Ansible - CHANGES WILL BE OVERWRITTEN
+##
+[Unit]
+Description=Nightly cleanup of Keycloak broker links of deleted/purged Galaxy users
+
+[Timer]
+OnCalendar={{ keycloak_prune_broker_links_on_calendar }}
+RandomizedDelaySec=30m
+Persistent=true
+
+[Install]
+WantedBy=timers.target
