@@ -73,8 +73,17 @@ keycloak_disable_bootstrap_admin: true
 # federation" task in playbook-keycloak-servers.yaml). The env var names are
 # derived as KC_SECRET_<REALM>_<CLIENTID>, KC_FED_{USER,PASS}_<REALM> and
 # KC_IDP_SECRET_<REALM>_<ALIAS> (uppercased, hyphens -> underscores).
+#
+# galaxy_signup_url (realm, overridable per client) is the Galaxy Google signup
+# the theme offers when a brokered Google login finds no Galaxy account: the user
+# creates the account at Galaxy (which shows its terms first, via
+# require_create_confirmation in usegalaxy-playbook) and Galaxy then sends them
+# to the client's galaxy_signup_next (default: its first https web origin). Every
+# external "next" host must be in that Galaxy's allowed_login_redirect_hosts
+# (usegalaxy-playbook env/<main,test>/group_vars/all/galaxy_config_vars.yml).
 keycloak_realms:
   - name: galaxy
+    galaxy_signup_url: "https://usegalaxy.org/authnz/google/login"
     oidc_scope_prefix: "https://galaxyproject.org/api"
     api_audience: galaxy-api
     api_clients:
@@ -119,6 +128,8 @@ keycloak_realms:
       # "<prefix>:*" Galaxy API scope (see api_clients above).
       - client_id: brc-analytics
         name: "BRC Analytics"
+        # Restarts BRC's login with Google preselected once the account exists.
+        galaxy_signup_next: "https://brc-analytics.org/api/v1/auth/login?provider=google"
         public: false
         standard_flow: true
         service_accounts: false
@@ -134,6 +145,8 @@ keycloak_realms:
       # audience. redirect_uri must match Galaxy's oidc_backends_config.xml.
       - client_id: galaxy-api
         name: "Galaxy API"
+        # Galaxy's own login: after signup the user is already logged in there.
+        galaxy_signup_next: "/"
         public: false
         standard_flow: true
         service_accounts: true
@@ -147,6 +160,7 @@ keycloak_realms:
   # galaxy_test on galaxy-test (the keycloak DB role is codified in
   # group_vars/meta_galaxy_test).
   - name: galaxy-test
+    galaxy_signup_url: "https://test.galaxyproject.org/authnz/google/login"
     oidc_scope_prefix: "https://galaxyproject.org/api"
     api_audience: galaxy-api
     api_clients:
@@ -173,9 +187,7 @@ keycloak_realms:
     clients:
       - client_id: dev-brc-analytics
         name: "BRC Analytics (dev)"
-        # The theme offers Galaxy signup when Google sign-in finds no account.
-        # Galaxy Test must allow the BRC host as a post-login redirect target.
-        galaxy_signup_url: "https://test.galaxyproject.org/authnz/google/login"
+        # Restarts BRC's login with Google preselected once the account exists.
         galaxy_signup_next: "https://dev.brc-analytics.org/api/v1/auth/login?provider=google"
         public: false
         standard_flow: true
@@ -237,6 +249,7 @@ keycloak_realms:
           - "https://mcp.galaxyproject.org"
       - client_id: galaxy-api
         name: "Galaxy API (test)"
+        galaxy_signup_next: "/"
         public: false
         standard_flow: true
         service_accounts: true

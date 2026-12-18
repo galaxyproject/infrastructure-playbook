@@ -213,7 +213,18 @@ fi
 CUUID=$($KCADM get clients -r "$REALM" --fields id,clientId --format csv --noquotes 2>/dev/null \
   | grep ",${CID}$" | sed 's/,.*//' | head -n1 || true)
 if [ -n "$CUUID" ]; then
-{% set signup_url = c.galaxy_signup_url ~ '?' ~ ({'redirect': 'true', 'next': c.galaxy_signup_next} | urlencode) if c.galaxy_signup_url is defined else '' %}
+{#- Galaxy signup offered on the theme's "no Galaxy account" page after a brokered
+    (Google) login. The URL defaults to the realm's galaxy_signup_url, so every
+    client of the realm gets it; a client may override it. After signup Galaxy
+    sends the browser to "next": the client's own galaxy_signup_next (ideally an
+    endpoint that restarts its login with Google preselected), else its first
+    https web origin, else nowhere (Galaxy's home page). An external "next" host
+    must be in that Galaxy's allowed_login_redirect_hosts. #}
+{% set signup_base = c.galaxy_signup_url | default(realm.galaxy_signup_url | default('')) %}
+{% set https_origins = c.web_origins | default([]) | select('match', '^https://') | list %}
+{% set signup_next = c.galaxy_signup_next | default((https_origins | first ~ '/') if https_origins else '') %}
+{% set signup_params = {'redirect': 'true'} | combine({'next': signup_next} if signup_next else {}) %}
+{% set signup_url = (signup_base ~ '?' ~ (signup_params | urlencode)) if signup_base else '' %}
   $KCADM update "clients/$CUUID" -r "$REALM" \
     -s fullScopeAllowed={{ 'true' if c.full_scope_allowed | default(false) else 'false' }} \
     -s {{ ('attributes.galaxySignupUrl=' ~ signup_url) | quote }}
