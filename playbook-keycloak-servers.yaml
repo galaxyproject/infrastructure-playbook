@@ -103,6 +103,7 @@
           KC_FED_PASS_GALAXY_TEST: "{{ vault_keycloak_test_database_password }}"
           KC_SECRET_GALAXY_BRC_ANALYTICS: "{{ vault_keycloak_brc_analytics_client_secret }}"
           KC_SECRET_GALAXY_GALAXY_API: "{{ vault_keycloak_galaxy_api_client_secret }}"
+          KC_SECRET_GALAXY_GALAXY_MCP: "{{ vault_keycloak_galaxy_mcp_client_secret }}"
           KC_SECRET_GALAXY_TEST_DEV_BRC_ANALYTICS: "{{ vault_keycloak_dev_brc_analytics_client_secret }}"
           KC_SECRET_GALAXY_TEST_GALAXY_API: "{{ vault_keycloak_galaxy_api_test_client_secret }}"
           KC_SECRET_GALAXY_TEST_ORBIT: "{{ vault_keycloak_orbit_test_client_secret }}"
