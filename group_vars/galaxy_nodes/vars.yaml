@@ -8,6 +8,17 @@ galaxy_nodes_group_authorized_key_users:
   - name: g2main
     authorized: "{{ galaxy_team_users }}"
 
+# FIXME: after installing this I just ran by hand:
+# dnf config-manager --set-disabled baseos appstream extras
+# dnf config-manager --set-enabled crb
+# dnf clean metadata
+galaxy_nodes_group_files:
+  - src: files/yum/Rocky-tacc.repo
+    dest: /etc/yum.repos.d/Rocky-tacc.repo
+    mode: "0644"
+    owner: root
+    group: root
+
 galaxy_nodes_group_templates:
   - src: templates/slurm/prolog.sh.j2
     dest: /etc/slurm/prolog.sh

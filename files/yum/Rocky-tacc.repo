@@ -1,0 +1,38 @@
+[base_tacc]
+name=TACC's Mirror for Rocky-$releasever - Base
+baseurl=http://mirror.tacc.utexas.edu/rocky/$releasever/BaseOS/$basearch/os/
+enabled = 1
+gpgcheck=1
+gpgkey=https://mirror.tacc.utexas.edu/rocky/RPM-GPG-KEY-Rocky-$releasever
+
+
+#additional packages that may be useful
+[extras_tacc]
+name=TACC's Mirror for Rocky-$releasever - Extras
+baseurl=http://mirror.tacc.utexas.edu/rocky/$releasever/extras/$basearch/os/
+enabled = 1
+gpgcheck=1
+gpgkey=https://mirror.tacc.utexas.edu/rocky/RPM-GPG-KEY-Rocky-$releasever
+
+[appstream_tacc]
+name = TACC's Mirror for rocky-$releasever - AppStream
+baseurl = https://mirror.tacc.utexas.edu/Rocky/$releasever/AppStream/$basearch/os/
+enabled=1
+gpgcheck=1
+gpgkey=https://mirror.tacc.utexas.edu/rocky/RPM-GPG-KEY-Rocky-$releasever
+
+
+[epel_tacc]
+name=TACC's Mirror for Extra Packages for Enterprise Linux $releasever - $basearch
+baseurl=https://mirror.tacc.utexas.edu/epel/$releasever/Everything/$basearch
+enabled=1
+gpgcheck=1
+countme=1
+gpgkey=https://mirror.tacc.utexas.edu/epel/RPM-GPG-KEY-EPEL-$releasever
+
+[security_tacc]
+name=TACC's Mirror for Rocky-$releasever - Security
+baseurl=https://mirror.tacc.utexas.edu/rocky/$releasever/security/$basearch/os/
+enabled=1
+gpgcheck=1
+gpgkey=https://mirror.tacc.utexas.edu/rocky/RPM-GPG-KEY-Rocky-$releasever
