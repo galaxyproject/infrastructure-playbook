@@ -27,8 +27,9 @@ _os_default_nginx_conf_http:
   debian: {}
   nginx.org:
     gzip: 'on'
-    tcp_nopush: 'on'
-    types_hash_max_size: 4096
+    # these are set in /etc/nginx/nginx.conf
+    #tcp_nopush: 'on'
+    #types_hash_max_size: 4096
 
 _default_nginx_conf_http:
   gzip_vary: 'on'
