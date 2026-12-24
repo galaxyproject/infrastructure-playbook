@@ -138,6 +138,9 @@ cvmfs_repositories:
       - CVMFS_GENERATE_LEGACY_BULK_CHUNKS=false
       - CVMFS_IGNORE_XDIR_HARDLINKS=false
       - CVMFS_FILE_MBYTE_LIMIT=32768
+      # Split catalogs by size on publish (default weights: max 100000, min 1000).
+      # BUSCO odb12.2 alone is 1.7M entries, which made the root catalog 2M.
+      - CVMFS_AUTOCATALOGS=true
     client_options: []
     prune_snapshots_count: 100
     prune_snapshots_time:
