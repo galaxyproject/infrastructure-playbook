@@ -67,7 +67,7 @@ postgresql_version: 18
 postgresql_backup_dir: "{{ zfs_backup_profile.user }}@{{ zfs_backup_profile.server }}:postgresql"
 postgresql_backup_python_executable: python3
 
-postgresql_backup_rsync_connect_opts: '-e "ssh -i /var/lib/postgresql/.ssh/id_backup_rsync"'
+postgresql_backup_rsync_connect_opts: '-e "ssh -i /home/postgres/.ssh/id_backup_rsync"'
 postgresql_backup_post_command: ssh -T -i $HOME/.ssh/id_backup_zfs {{ zfs_backup_profile.user }}@{{ zfs_backup_profile.server }} -- {{ zfs_backup_profile.sanoid_configs.postgresql }}
 
 # snapshots mean the actual number kept is much greater
