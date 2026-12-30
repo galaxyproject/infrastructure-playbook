@@ -24,11 +24,12 @@ all:
     login2.vista.tacc.utexas.edu:
       ansible_user: xcgalaxy
       ansible_ssh_executable: ./.ssh-keyboard-interactive
+    # Bridges-2 is decommissioned.
     # ssh keys distributed administratively, so we use a common key in the password store
     #   https://www.psc.edu/about-using-ssh/
-    vm030.bridges2.psc.edu:
-      ansible_user: xcgalaxy
-      ansible_python_interpreter: /usr/bin/python3.8
+    #vm030.bridges2.psc.edu:
+    #  ansible_user: xcgalaxy
+    #  ansible_python_interpreter: /usr/bin/python3.8
 
   children:
 
@@ -41,7 +42,7 @@ all:
         #login2.ls6.tacc.utexas.edu:
         login2.vista.tacc.utexas.edu:
         #login4.frontera.tacc.utexas.edu:
-        vm030.bridges2.psc.edu:
+        #vm030.bridges2.psc.edu:
 
     pulsar_servers:
       children:
