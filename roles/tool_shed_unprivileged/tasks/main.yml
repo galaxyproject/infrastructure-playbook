@@ -7,6 +7,16 @@
     option: allow_archive
     value: "bz2, gz, zip"
 
+# Clients copy the store files instead of hgweb building and compressing a bundle for every clone
+- name: Prefer stream clones from hgweb
+  ansible.builtin.ini_file:
+    dest: ~/.hgrc
+    section: server
+    option: preferuncompressed
+    value: "True"
+  notify:
+    - Restart hgweb
+
 - name: Get current Tool Shed DB version
   command: "{{ tool_shed_venv_dir }}/bin/python {{ tool_shed_server_dir }}/scripts/toolshed_db.py -c {{ tool_shed_config_file }} dbversion"
   args:
