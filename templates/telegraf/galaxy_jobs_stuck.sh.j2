@@ -1,0 +1,86 @@
+#!/bin/bash
+set -euo pipefail
+
+# Count dispatched jobs that Galaxy still shows as queued or running long after they should have changed state, in
+# InfluxDB line protocol for Telegraf. These are usually jobs whose final status never reached Galaxy (a lost Pulsar
+# message, a handler restart with a backed-up queue, a remote setup failure that could not be reported).
+#
+#   reason=walltime     running longer than the Slurm --time in the job's destination params, plus a grace period
+#   reason=no_walltime  running longer than a fixed limit, for destinations without a parseable --time
+#   reason=queued       queued (submitted to the runner but never started) longer than a fixed limit
+#
+# A job's update_time (naive UTC) is set when it enters its current state and does not change while it sits there.
+
+PGDATABASE="galaxy_{{ galaxy_instance_codename }}"
+export PGDATABASE
+
+GRACE="{{ galaxy_jobs_stuck_walltime_grace | default('6 hours') }}"
+NO_WALLTIME_LIMIT="{{ galaxy_jobs_stuck_no_walltime_limit | default('7 days') }}"
+QUEUED_LIMIT="{{ galaxy_jobs_stuck_queued_limit | default('72 hours') }}"
+
+escape_tag() {
+    printf '%s' "$1" | sed 's/[,= \]/\\&/g'
+}
+
+# Captured first so that a failed query fails the script instead of reporting 0 stuck jobs
+rows=$(psql -X -q -t -A -F$'\t' -v ON_ERROR_STOP=1 \
+        -v grace="$GRACE" -v no_walltime_limit="$NO_WALLTIME_LIMIT" -v queued_limit="$QUEUED_LIMIT" <<'SQL'
+WITH candidates AS (
+    SELECT
+        coalesce(destination_id, 'unknown') AS destination,
+        state,
+        timezone('UTC', now()) - update_time AS age,
+        substring(convert_from(destination_params, 'UTF8') FROM '--time[= ]([0-9:-]+)') AS spec
+    FROM job
+    WHERE state IN ('queued', 'running')
+        AND job_runner_name IS NOT NULL
+        AND update_time < timezone('UTC', now()) - LEAST(:'grace'::interval, :'queued_limit'::interval)
+),
+-- Slurm time formats: M, M:S, H:M:S, D-H, D-H:M, D-H:M:S
+walltimes AS (
+    SELECT
+        destination,
+        state,
+        age,
+        CASE
+            WHEN spec ~ '^\d+$' THEN make_interval(mins => spec::int)
+            WHEN spec ~ '^\d+:\d+$' THEN make_interval(mins => split_part(spec, ':', 1)::int,
+                                                       secs => split_part(spec, ':', 2)::int)
+            WHEN spec ~ '^\d+:\d+:\d+$' THEN spec::interval
+            WHEN spec ~ '^\d+-\d+$' THEN make_interval(days => split_part(spec, '-', 1)::int,
+                                                       hours => split_part(spec, '-', 2)::int)
+            WHEN spec ~ '^\d+-\d+(:\d+){1,2}$' THEN make_interval(days => split_part(spec, '-', 1)::int)
+                + (split_part(spec, '-', 2) || CASE WHEN spec ~ '^\d+-\d+:\d+$' THEN ':00' ELSE '' END)::interval
+        END AS walltime
+    FROM candidates
+),
+stuck AS (
+    SELECT
+        destination,
+        state,
+        CASE
+            WHEN state = 'queued' THEN 'queued'
+            WHEN walltime IS NULL THEN 'no_walltime'
+            ELSE 'walltime'
+        END AS reason
+    FROM walltimes
+    WHERE (state = 'queued' AND age > :'queued_limit'::interval)
+        OR (state = 'running' AND walltime IS NOT NULL AND age > walltime + :'grace'::interval)
+        OR (state = 'running' AND walltime IS NULL AND age > :'no_walltime_limit'::interval)
+)
+SELECT destination, state, reason, count(*)
+FROM stuck
+GROUP BY destination, state, reason
+ORDER BY destination, state, reason;
+SQL
+)
+
+total=0
+while IFS=$'\t' read -r destination state reason count; do
+    [ -n "$count" ] || continue
+    echo "galaxy_jobs_stuck,destination=$(escape_tag "$destination"),state=${state},reason=${reason} count=${count}i"
+    total=$((total + count))
+done <<< "$rows"
+
+# Always emitted, so an alert on it sees 0 rather than "no data" when nothing is stuck
+echo "galaxy_jobs_stuck_total count=${total}i"
