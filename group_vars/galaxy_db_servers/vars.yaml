@@ -40,6 +40,9 @@ galaxy_db_servers_group_templates:
   - src: templates/telegraf/tool_landing_requests.sh.j2
     dest: "/usr/local/bin/tool_landing_requests.sh"
     mode: "0755"
+  - src: templates/telegraf/galaxy_jobs_stuck.sh.j2
+    dest: "/usr/local/bin/galaxy_jobs_stuck.sh"
+    mode: "0755"
 
 
 galaxy_db_servers_group_packages:
@@ -212,6 +215,16 @@ galaxy_db_servers_group_telegraf_plugins_extra:
       - timeout = "30s"
       - data_format = "influx"
       - interval = "5m"
+      - '[inputs.exec.tags]'
+      - '  influxdb_database = "{{ galaxy_instance_codename }}_sql"'
+  # jobs whose final state never reached Galaxy, see templates/telegraf/galaxy_jobs_stuck.sh.j2
+  galaxy_jobs_stuck:
+    plugin: "exec"
+    config:
+      - commands = ["/usr/local/bin/galaxy_jobs_stuck.sh"]
+      - timeout = "60s"
+      - data_format = "influx"
+      - interval = "10m"
       - '[inputs.exec.tags]'
       - '  influxdb_database = "{{ galaxy_instance_codename }}_sql"'
   galaxy_disk_usage:
